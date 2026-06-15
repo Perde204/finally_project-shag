@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход в FoodProject</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f6f9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .auth-container { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); text-align: center; width: 320px; }
+        h1 { color: #333; margin-bottom: 20px; font-size: 28px; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        .btn-main { width: 100%; padding: 12px; background: #22c55e; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; }
+        .btn-main:hover { background: #16a34a; }
+        .link-reg { margin-top: 15px; display: block; color: #555; text-decoration: none; font-size: 14px; }
+        .error { color: red; font-size: 14px; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+<div class="auth-container">
+    <h1>Войти</h1>
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    <form method="POST">
+        {% csrf_token %}
+        <input type="text" name="username" placeholder="Ваш логин" required>
+        <input type="password" name="password" placeholder="Ваш пароль" required>
+        <button type="submit" class="btn-main">Войти в систему</button>
+    </form>
+    <a href="{% url 'register' %}" class="link-reg">Нет аккаунта? Зарегистрироваться</a>
+</div>
+</body>
+</html>

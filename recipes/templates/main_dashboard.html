@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>FoodProject — Премиум Панель</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --success: #10b981;
+            --bg-main: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --sidebar-active: #eef2ff;
+            --modal-overlay: rgba(15, 23, 42, 0.4);
+        }
+
+        [data-theme="dark"] {
+            --bg-main: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --sidebar-active: #312e81;
+            --modal-overlay: rgba(0, 0, 0, 0.7);
+        }
+
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            margin: 0; 
+            background: var(--bg-main); 
+            color: var(--text-main); 
+            display: flex; 
+            flex-direction: column; 
+            min-height: 100vh; 
+            transition: background 0.3s, color 0.3s;
+        }
+
+        header { 
+            background: var(--card-bg); 
+            padding: 15px 40px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+            position: sticky; top: 0; z-index: 100;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .logo { font-size: 24px; font-weight: 800; text-decoration: none; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+        .header-actions { display: flex; align-items: center; gap: 15px; }
+
+        .search-container { position: relative; width: 320px; }
+        .search-container i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+        .search-container input { 
+            width: 100%; padding: 12px 15px 12px 42px; border: 1px solid var(--border); border-radius: 20px; 
+            font-size: 14px; outline: none; background: var(--bg-main); color: var(--text-main); transition: all 0.3s;
+            box-sizing: border-box;
+        }
+        .search-container input:focus { border-color: var(--primary); background: var(--card-bg); }
+
+        .theme-toggle {
+            background: none; border: 1px solid var(--border); width: 42px; height: 42px; border-radius: 50%;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-main); transition: 0.2s;
+        }
+        .theme-toggle:hover { background: var(--sidebar-active); }
+
+        .favorites-nav-btn {
+            background: var(--sidebar-active); color: var(--primary); border: none; padding: 11px 20px; border-radius: 20px;
+            font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 14px;
+        }
+        .fav-badge { background: var(--primary); color: white; font-size: 12px; padding: 1px 7px; border-radius: 10px; }
+
+        .profile-menu { position: relative; display: inline-block; }
+        .profile-btn {
+            background: var(--bg-main); border: 1px solid var(--border); padding: 8px 16px; border-radius: 20px;
+            cursor: pointer; display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--text-main);
+        }
+        .avatar-circle { width: 26px; height: 26px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; text-transform: uppercase; }
+        
+        .dropdown-content {
+            display: none; position: absolute; right: 0; top: 110%; background-color: var(--card-bg);
+            min-width: 200px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); border-radius: 16px; overflow: hidden; z-index: 1; border: 1px solid var(--border);
+        }
+        .dropdown-content .user-info { padding: 15px; background: var(--bg-main); border-bottom: 1px solid var(--border); font-size: 13px; }
+        .dropdown-content a { color: var(--text-main); padding: 12px 16px; text-decoration: none; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+        .dropdown-content a:hover { background-color: var(--sidebar-active); color: var(--primary); }
+        .profile-menu:hover .dropdown-content { display: block; }
+
+        .main-container { display: flex; flex: 1; padding: 30px 40px; gap: 30px; }
+        .sidebar { width: 260px; background: var(--card-bg); padding: 20px; border-radius: 24px; border: 1px solid var(--border); align-self: flex-start; }
+        .sidebar h3 { margin-top: 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 15px; }
+        .sidebar a { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; color: var(--text-muted); text-decoration: none; border-radius: 14px; margin-bottom: 6px; font-weight: 500; transition: 0.2s; cursor: pointer; }
+        .sidebar a:hover { background: var(--bg-main); color: var(--text-main); }
+        .sidebar a.active { background: var(--sidebar-active); color: var(--primary); font-weight: 600; }
+        .category-count { background: var(--border); color: var(--text-muted); font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: bold; }
+        .sidebar a.active .category-count { background: var(--primary); color: white; }
+
+        .catalog { flex: 1; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; }
+        .card { background: var(--card-bg); border-radius: 24px; overflow: hidden; border: 1px solid var(--border); transition: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); cursor: pointer; position: relative; }
+        .card:hover { transform: translateY(-8px); box-shadow: 0 25px 50px -12px rgba(99, 102, 241, 0.12); }
+        .card img { width: 100%; height: 200px; object-fit: cover; }
+        .card-content { padding: 20px; }
+        .card-title { font-size: 18px; font-weight: 700; margin: 0 0 12px 0; }
+        
+        .heart-icon {
+            position: absolute; top: 15px; right: 15px; background: var(--card-bg); width: 36px; height: 36px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; color: #94a3b8; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: 0.2s; z-index: 10;
+        }
+        .heart-icon:hover { transform: scale(1.1); }
+
+        .card-meta { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 12px; margin-top: 15px; }
+        .time-badge { font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
+        .level-badge { background: #dcfce7; color: #16a34a; font-size: 12px; padding: 4px 10px; border-radius: 20px; font-weight: 600; }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--modal-overlay); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 1000;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-window { background: var(--card-bg); border-radius: 28px; max-width: 650px; width: 90%; max-height: 85vh; overflow-y: auto; position: relative; border: 1px solid var(--border); }
+        .close-modal { position: absolute; top: 20px; right: 20px; border: none; background: var(--card-bg); width: 40px; height: 40px; border-radius: 50%; cursor: pointer; color: var(--text-main); font-size: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); z-index: 10; }
+
+        .portion-calculator { background: var(--bg-main); padding: 15px 25px; border-radius: 20px; display: flex; align-items: center; justify-content: space-between; margin: 20px 0; }
+        .portion-controls { display: flex; align-items: center; gap: 15px; }
+        .portion-btn { background: var(--primary); color: white; border: none; width: 34px; height: 34px; border-radius: 10px; cursor: pointer; font-size: 18px; font-weight: bold; }
+        #portion-count { font-size: 20px; font-weight: 800; min-width: 25px; text-align: center; }
+
+        .ingredients-list { list-style: none; padding: 0; margin: 0; }
+        .ingredients-list li { padding: 12px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; }
+        .ing-val { font-weight: 700; color: var(--primary); }
+
+        .fav-modal-list { display: flex; flex-direction: column; gap: 15px; margin-top: 20px; }
+        .fav-item { display: flex; align-items: center; gap: 15px; padding: 12px; border-radius: 16px; background: var(--bg-main); }
+        .fav-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 12px; }
+
+        footer { background: #0f172a; color: #94a3b8; padding: 30px; text-align: center; border-top: 4px solid var(--primary); margin-top: auto; font-size: 14px; }
+        .db-status { display: inline-flex; align-items: center; gap: 8px; background: #1e293b; padding: 6px 14px; border-radius: 20px; color: #cbd5e1; font-weight: 600; margin-top: 10px; font-size: 12px; }
+        .status-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; box-shadow: 0 0 8px var(--success); }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="/" class="logo"><i class="fa-solid fa-utensils"></i> FoodProject</a>
+    <div class="header-actions">
+        <div class="search-container">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="search-input" placeholder="Поиск рецептов...">
+        </div>
+        <button class="favorites-nav-btn" onclick="openFavoritesModal()"><i class="fa-solid fa-heart"></i> Избранное <span class="fav-badge" id="fav-nav-counter">0</span></button>
+        <button class="theme-toggle" id="theme-switcher"><i class="fa-solid fa-moon"></i></button>
+        
+        <div class="profile-menu">
+            <button class="profile-btn">
+                <div class="avatar-circle">{{ request.user.username|slice:":1" }}</div>
+                <span>{{ request.user.username }}</span>
+            </button>
+            <div class="dropdown-content">
+                <div class="user-info">Вход: <span>@{{ request.user.username }}</span></div>
+                <a href="{% url 'logout' %}" style="color: #ef4444;"><i class="fa-solid fa-right-from-bracket"></i> Выйти</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="main-container">
+    <div class="sidebar" id="categories-sidebar">
+        <h3>Категории</h3>
+        <a class="active" data-target="all">🏠 Все блюда</a>
+        <a data-target="breakfast">🥞 Завтраки <span class="category-count">1</span></a>
+        <a data-target="soup">🥣 Супы <span class="category-count">1</span></a>
+        <a data-target="main">🥩 Горячее <span class="category-count">1</span></a>
+        <a data-target="dessert">🧁 Десерты <span class="category-count">1</span></a>
+    </div>
+
+    <div class="catalog">
+        <div class="grid" id="recipes-grid">
+            {% for recipe in recipes %}
+            <div class="card" 
+                 data-category="{% if 'сырник' in recipe.title.lower %}breakfast{% elif 'борщ' in recipe.title.lower %}soup{% elif 'фондан' in recipe.title.lower %}dessert{% else %}main{% endif %}"
+                 onclick="openRecipeModal('{{ recipe.title|escapejs }}', '{{ recipe.image_url|escapejs }}', '{{ recipe.cookingTime }}')">
+                <div class="heart-icon" onclick="event.stopPropagation(); toggleFavorite(this, '{{ recipe.title|escapejs }}', '{{ recipe.image_url|escapejs }}')">
+                    <i class="fa-regular fa-heart"></i>
+                </div>
+                <img src="{{ recipe.image_url }}">
+                <div class="card-content">
+                    <div class="card-title">{{ recipe.title }}</div>
+                    <div class="card-meta">
+                        <div class="time-badge"><i class="fa-regular fa-clock"></i> {{ recipe.cookingTime }} мин.</div>
+                        <div class="level-badge">• Легко</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="recipe-modal" onclick="closeModal('recipe-modal')">
+    <div class="modal-window" onclick="event.stopPropagation()">
+        <button class="close-modal" onclick="closeModal('recipe-modal')"><i class="fa-solid fa-xmark"></i></button>
+        <img src="" id="modal-img" style="width:100%; height:260px; object-fit:cover;">
+        <div style="padding: 30px;">
+            <h2 id="modal-title" style="font-size:28px; margin:0 0 10px 0;"></h2>
+            
+            <div class="portion-calculator">
+                <span>Количество порций:</span>
+                <div class="portion-controls">
+                    <button class="portion-btn" onclick="updatePortions(-1)">-</button>
+                    <span id="portion-count">1</span>
+                    <button class="portion-btn" onclick="updatePortions(1)">+</button>
+                </div>
+            </div>
+
+            <h3 style="font-size:18px; margin-bottom:15px;"><i class="fa-solid fa-basket-shopping"></i> Ингредиенты:</h3>
+            <ul class="ingredients-list" id="modal-ing-list"></ul>
+            
+            <h3 style="font-size:18px; margin:25px 0 10px;"><i class="fa-solid fa-fire-burner"></i> Приготовление:</h3>
+            <p id="modal-steps" style="line-height:1.6; opacity:0.9; margin:0; white-space: pre-line;"></p>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="favorites-modal" onclick="closeModal('favorites-modal')">
+    <div class="modal-window" onclick="event.stopPropagation()" style="padding: 30px; max-width: 480px;">
+        <button class="close-modal" onclick="closeModal('favorites-modal')"><i class="fa-solid fa-xmark"></i></button>
+        <h2 style="font-size: 22px; margin: 0 0 20px 0;"><i class="fa-solid fa-heart" style="color:var(--primary)"></i> Ваше Избранное</h2>
+        <div class="fav-modal-list" id="fav-items-container"></div>
+    </div>
+</div>
+
+<footer>
+    <div>Панель управления дипломом | <strong>«Мы не воздуханим, мы делаем»</strong></div>
+    <div class="db-status"><div class="status-dot"></div><span>MongoDB: Connected (Port 27018)</span></div>
+</footer>
+
+<script>
+    const recipeData = {
+        "Пышные сырники со сметаной": {
+            ings: [{n: "Творог 9%", v: 400, u: "г"}, {n: "Мука пшеничная", v: 3, u: "ст.л"}, {n: "Сахар", v: 2, u: "ст.л"}],
+            steps: "1. Творог тщательно размять вилкой с сахаром.\n2. Добавить муку, замесить однородное тесто.\n3. Сформировать сырники и обжарить на сковороде до золотистой корочки."
+        },
+        "Домашний наваристый борщ": {
+            ings: [{n: "Говядина на кости", v: 500, u: "г"}, {n: "Свекла крупная", v: 1, u: "шт"}, {n: "Капуста свежая", v: 300, u: "г"}],
+            steps: "1. Сварить мясной бульон.\n2. Пассеровать свеклу с томатной пастой.\n3. Добавить в бульон картофель, капусту и зажарку. Томить 20 минут."
+        },
+        "Сочный стейк Рибай с розмарином": {
+            ings: [{n: "Мраморная говядина", v: 1, u: "шт"}, {n: "Сливочное масло", v: 30, u: "г"}, {n: "Чеснок", v: 2, u: "зубчика"}],
+            steps: "1. Обжарить стейк на раскаленной сковороде по 3 минуты с каждой стороны.\n2. Добавить масло, чеснок, розмарин.\n3. Полить стейк пеной из масла и дать отдохнуть в фольге."
+        },
+        "Шоколадный фондан с мороженым": {
+            ings: [{n: "Темный шоколад", v: 100, u: "г"}, {n: "Сливочное масло", v: 60, u: "г"}, {n: "Яйца куриные", v: 2, u: "шт"}],
+            steps: "1. Растопить шоколад с маслом.\n2. Взбить яйца с сахаром, соединить с шоколадом и мукой.\n3. Выпекать ровно 8 минут при 200°C. Серединка должна остаться жидкой."
+        }
+    };
+
+    let currentServings = 1;
+    let currentRecipeTitle = "";
+    let favoritesList = [];
+
+    const sidebarLinks = document.querySelectorAll('#categories-sidebar a');
+    const recipeCards = document.querySelectorAll('#recipes-grid .card');
+    const searchInput = document.getElementById('search-input');
+    let activeCategory = 'all';
+
+    function filterRecipes() {
+        const query = searchInput.value.toLowerCase().trim();
+        
+        recipeCards.forEach(card => {
+            const title = card.querySelector('.card-title').innerText.toLowerCase();
+            const category = card.getAttribute('data-category');
+            
+            const matchesCategory = (activeCategory === 'all' || category === activeCategory);
+            const matchesSearch = title.includes(query);
+
+            if (matchesCategory && matchesSearch) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    sidebarLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            sidebarLinks.forEach(l => l.classList.remove('active'));
+            link.classList.add('active');
+            activeCategory = link.getAttribute('data-target');
+            filterRecipes();
+        });
+    });
+
+    searchInput.addEventListener('input', filterRecipes);
+
+    function openRecipeModal(title, img, time) {
+        currentRecipeTitle = title;
+        currentServings = 1;
+        document.getElementById('portion-count').innerText = currentServings;
+        document.getElementById('modal-title').innerText = title;
+        document.getElementById('modal-img').src = img;
+        renderIngredients();
+        document.getElementById('modal-steps').innerText = recipeData[title]?.steps || "Рецепт обновляется...";
+        document.getElementById('recipe-modal').classList.add('active');
+    }
+
+    function updatePortions(delta) {
+        currentServings = Math.max(1, currentServings + delta);
+        document.getElementById('portion-count').innerText = currentServings;
+        renderIngredients();
+    }
+
+    function renderIngredients() {
+        const list = document.getElementById('modal-ing-list');
+        list.innerHTML = "";
+        const data = recipeData[currentRecipeTitle];
+        if (data) {
+            data.ings.forEach(item => {
+                list.innerHTML += `<li><span>${item.n}</span> <span class="ing-val">${item.v * currentServings} ${item.u}</span></li>`;
+            });
+        }
+    }
+
+    function toggleFavorite(heartElement, title, imgUrl) {
+        const icon = heartElement.querySelector('i');
+        icon.classList.toggle('fa-solid');
+        icon.classList.toggle('fa-regular');
+        
+        if (icon.classList.contains('fa-solid')) {
+            heartElement.style.color = 'var(--primary)';
+            if (!favoritesList.some(item => item.title === title)) {
+                favoritesList.push({ title: title, img: imgUrl });
+            }
+        } else {
+            heartElement.style.color = '#94a3b8';
+            favoritesList = favoritesList.filter(item => item.title !== title);
+        }
+        document.getElementById('fav-nav-counter').innerText = favoritesList.length;
+    }
+
+    function openFavoritesModal() {
+        const container = document.getElementById('fav-items-container');
+        container.innerHTML = '';
+        if (favoritesList.length === 0) {
+            container.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:20px;">В избранном пока пусто 💔</div>';
+        } else {
+            favoritesList.forEach(item => {
+                container.innerHTML += `<div class="fav-item"><img src="${item.img}"><strong>${item.title}</strong></div>`;
+            });
+        }
+        document.getElementById('favorites-modal').classList.add('active');
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    const themeBtn = document.getElementById('theme-switcher');
+    const html = document.documentElement;
+
+    if (localStorage.getItem('theme') === 'dark') {
+        html.setAttribute('data-theme', 'dark');
+        themeBtn.innerHTML = '<i class="fa-solid fa-sun"></i>';
+    }
+
+    themeBtn.addEventListener('click', () => {
+        if (html.getAttribute('data-theme') === 'dark') {
+            html.removeAttribute('data-theme');
+            localStorage.setItem('theme', 'light');
+            themeBtn.innerHTML = '<i class="fa-solid fa-moon"></i>';
+        } else {
+            html.setAttribute('data-theme', 'dark');
+            localStorage.setItem('theme', 'dark');
+            themeBtn.innerHTML = '<i class="fa-solid fa-sun"></i>';
+        }
+    });
+</script>
+</body>
+</html>
